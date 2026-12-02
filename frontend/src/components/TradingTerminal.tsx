@@ -173,7 +173,8 @@ export function TradingTerminal({ user }: { user: any }) {
           accountId: user.accountId,
           instrumentId: selectedInstId,
           side,
-          orderType,
+          orderType: orderType === 'IOC' ? 'LIMIT' : orderType,
+          timeInForce: orderType === 'IOC' ? 'IOC' : 'DAY',
           price: parseFloat(price) || 0,
           quantity: parseInt(quantity, 10),
           clientOrderId

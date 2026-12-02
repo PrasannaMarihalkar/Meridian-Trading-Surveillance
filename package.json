@@ -32,7 +32,7 @@
     "experiential-learning",
     "pes-university"
   ],
-  "author": "Prasanna Marihalkar <prasannacm.in@email.com>",
+  "author": "Prasanna Marihalkar <prasannacm.in@gmail.com>",
   "license": "MIT",
   "dependencies": {
     "@electric-sql/pglite": "^0.2.16",

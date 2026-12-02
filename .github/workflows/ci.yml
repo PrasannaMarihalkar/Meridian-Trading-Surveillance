@@ -2,9 +2,12 @@ name: MERIDIAN CI Pipeline
 
 on:
   push:
-    branches: [main, master, develop, fix/final-teacher-demo-readiness]
+    branches: [main, master, develop, fix/final-teacher-demo-readiness, 'portfolio/**']
   pull_request:
     branches: [main, master, develop]
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

@@ -111,10 +111,11 @@ export class SurveillanceService {
     const windowSeconds = Math.max(1, (end.getTime() - start.getTime()) / 1000);
     const msgRate = (ordersPlaced + ordersCanceled) / windowSeconds;
 
-    // Feature 6: book_imbalance_impact (derived from order quantity disparity; 0.0 if empty window)
+    // Feature 6: book_imbalance_impact (cancelled/excess volume pressure relative to total order qty)
     const totalOrderQty = (parseInt(stats.buy_qty, 10) + parseInt(stats.sell_qty, 10)) || 0;
-    const bookImbalance = totalOrderQty > 0 
-      ? Math.abs(parseInt(stats.buy_qty, 10) - parseInt(stats.sell_qty, 10)) / totalOrderQty 
+    const netImbalance = Math.abs(parseInt(stats.buy_qty, 10) - parseInt(stats.sell_qty, 10)) || 0;
+    const bookImbalance = totalOrderQty > 0
+      ? Math.min(1.0, (netImbalance * cancelRatio) / totalOrderQty)
       : 0.0;
 
     // Feature 7: opposite_side_fill_ratio (fills executed opposite to dominant quote side; 0.0 if no fills)
@@ -199,7 +200,7 @@ export class SurveillanceService {
     let alert: Alert | undefined;
 
     // Trigger alert threshold (sim >= 0.85 and abnormal label)
-    if (bestMatch && (maxSim >= 0.85 || label !== 'NORMAL_ACTIVITY')) {
+    if (bestMatch && maxSim >= 0.85 && label !== 'NORMAL_ACTIVITY') {
       const severity: AlertSeverity = maxSim >= 0.95 ? 'CRITICAL' : maxSim >= 0.88 ? 'HIGH' : 'MEDIUM';
       const ruleFlags = [];
       if (cancelRatio >= 0.8) ruleFlags.push('HIGH_CANCEL_RATIO');

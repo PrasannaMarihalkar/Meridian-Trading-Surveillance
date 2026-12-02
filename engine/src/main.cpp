@@ -37,9 +37,9 @@ int main() {
             InstrumentId iid;
             std::string side_str, type_str;
             double price_dbl;
-            Quantity qty;
+            int64_t qty_raw;
 
-            if (!(ss >> oid >> aid >> iid >> side_str >> type_str >> price_dbl >> qty)) {
+            if (!(ss >> oid >> aid >> iid >> side_str >> type_str >> price_dbl >> qty_raw)) {
                 std::cout << "REJECT 0 MALFORMED_COMMAND" << std::endl;
                 continue;
             }
@@ -49,10 +49,11 @@ int main() {
                 continue;
             }
 
-            if (qty <= 0) {
+            if (qty_raw <= 0) {
                 std::cout << "REJECT " << oid << " INVALID_QUANTITY" << std::endl;
                 continue;
             }
+            Quantity qty = static_cast<Quantity>(qty_raw);
 
             if (side_str != "BUY" && side_str != "SELL") {
                 std::cout << "REJECT " << oid << " INVALID_SIDE" << std::endl;

@@ -253,6 +253,7 @@ CREATE OR REPLACE VIEW v_trade_blotter AS
 SELECT 
     t.trade_id,
     t.engine_seq,
+    t.instrument_id,
     i.symbol,
     t.price,
     t.quantity,

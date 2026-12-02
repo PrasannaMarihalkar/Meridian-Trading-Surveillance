@@ -24,7 +24,7 @@ Financial market infrastructure operates under two conflicting requirements:
 
 **MERIDIAN** resolves this trade-off through a decoupled, multi-paradigm architecture:
 - **Production Relational Ledger & Authoritative Matching:** PostgreSQL `DATABASE` mode is the **sole authoritative production matching engine** for all live order execution, row-level concurrency locking, pre-trade risk controls, double-entry cash balances, position ledger updates, and immutable audit logging across 17 BCNF-normalized entities.
-- **Decoupled C++20 High-Performance Engine Core:** Continuous double auction engine utilizing an ordered price-time book (`std::map<Price, std::list<Order>>`), a lock-free Single-Producer Single-Consumer (SPSC) ring buffer, and a bounded 64K-sequence circular bitmap UDP gap detector. Benchmarked at **~3.9 million orders/second** with **152 ns median latency**, operating as a decoupled component for research, simulation, and high-frequency benchmarks.
+- **Decoupled C++20 High-Performance Engine Core:** Continuous double auction engine utilizing an ordered price-time book (`std::map<Price, std::list<Order>>`), a lock-free Single-Producer Single-Consumer (SPSC) ring buffer, and a bounded 64K-sequence circular bitmap UDP gap detector. Benchmarked at **~2.73 million ops/second** with **200 ns median latency** on a mixed 100K workload (75% LIMIT, 15% IOC, 10% CANCEL), operating as a decoupled component for research, simulation, and high-frequency benchmarks.
 - **Multi-Dimensional Surveillance Engine:** Extracts an 8-dimensional behavioral feature vector from live order flow and computes **vector cosine similarity** against manipulative benchmark signatures.
 - **Institutional Web Terminal:** High-density dark-theme trading interface with real-time Level 2 book ladders, order blotters, surveillance consoles, and an interactive college query runner.
 
@@ -122,11 +122,11 @@ Measured on an Intel(R) Core(TM) Ultra 5 125H (18 vCPUs, 16 GB LPDDR5, WSL2 Ubun
 
 | Subsystem | Metric | Measured Value | Notes |
 |---|---|:---:|---|
-| **C++ Matching Engine** | Throughput | **3,886,214 orders/sec** | 100,000 orders across continuous double auction |
-| **C++ Matching Engine** | Latency (p50) | **152.5 ns** | Sub-microsecond median match time |
-| **C++ Matching Engine** | Latency (p90) | **221.5 ns** | 90th percentile under heavy order flow |
-| **C++ Matching Engine** | Latency (p99) | **551.0 ns** | 99th percentile |
-| **C++ Matching Engine** | Latency (p99.9) | **3.59 µs** | Tail latency under bursts |
+| **C++ Matching Engine** | Throughput | **2,728,944 ops/sec** | 100,000 mixed ops (75% LIMIT, 15% IOC, 10% CANCEL), `steady_clock` |
+| **C++ Matching Engine** | Latency (p50) | **200 ns** | Sub-microsecond median match/cancel time |
+| **C++ Matching Engine** | Latency (p90) | **476 ns** | 90th percentile under mixed order flow |
+| **C++ Matching Engine** | Latency (p99) | **1,059 ns** | 99th percentile |
+| **C++ Matching Engine** | Latency (p99.9) | **5.79 µs** | Tail latency under bursts |
 | **REST API Layer** | Latency (p50) | **7.16 ms** | Includes HTTP framing, Express routing, PGlite lookup |
 | **REST API Layer** | Latency (avg) | **10.44 ms** | End-to-end loopback request response |
 | **Sanitizers** | ASan & UBSan | **0 errors / 0 leaks** | AddressSanitizer and UndefinedBehaviorSanitizer clean |
@@ -172,8 +172,7 @@ Open **`http://localhost:4000`** in your browser.
 ## 7. Verification & Testing
 
 ```bash
-# 1. Run Complete Automated Test Suite (6 test suites, 57/57 assertions passed)
-# Includes: Transaction Affinity (4) + Auth/RBAC Hardening (9) + Trading/Risk Integrity (13) + API Integration (15) + Concurrency Stress (4) + C++ Bridge (12)
+# 1. Run Complete Automated Test Suite (7 TypeScript suites: 71 assertions on Native PG16 / 65+ on PGlite, plus 5/5 C++ suites)
 npm run test:all
 
 # 2. Run Backend Integration & Idempotency Test Suite (15/15 passed)
