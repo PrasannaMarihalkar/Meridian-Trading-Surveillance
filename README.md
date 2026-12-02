@@ -12,7 +12,7 @@
 **Institution:** PES University, Department of Computer Science & Engineering  
 **Academic Course:** DBMS Experiential Learning — Level 3  
 **Faculty Evaluator:** Dr. Nagasundari S  
-**Student & Author:** Prasanna Marihalkar (`PES1UG24CS684` / `@PrasannaMarihalkar`)  
+**Author:** Prasanna Marihalkar (`@PrasannaMarihalkar`)  
 
 ---
 
@@ -24,7 +24,7 @@ Financial market infrastructure operates under two conflicting requirements:
 
 **MERIDIAN** resolves this trade-off through a decoupled, multi-paradigm architecture:
 - **Production Relational Ledger & Authoritative Matching:** PostgreSQL `DATABASE` mode is the **sole authoritative production matching engine** for all live order execution, row-level concurrency locking, pre-trade risk controls, double-entry cash balances, position ledger updates, and immutable audit logging across 17 BCNF-normalized entities.
-- **Decoupled C++20 High-Performance Engine Core:** Continuous double auction engine utilizing an ordered price-time book (`std::map<Price, std::list<Order>>`), a lock-free Single-Producer Single-Consumer (SPSC) ring buffer, and a bounded 64K-sequence circular bitmap UDP gap detector. Benchmarked at **~2.73 million ops/second** with **200 ns median latency** on a mixed 100K workload (75% LIMIT, 15% IOC, 10% CANCEL), operating as a decoupled component for research, simulation, and high-frequency benchmarks.
+- **Decoupled C++20 High-Performance Engine Core:** Continuous double auction engine utilizing an ordered price-time book (`std::map<Price, std::list<Order>>`), a lock-free Single-Producer Single-Consumer (SPSC) ring buffer, and a bounded 64K-sequence circular bitmap UDP gap detector. Benchmarked at **~2.81 million ops/second** with **201 ns median latency** on a mixed 100K workload (75% LIMIT, 15% IOC, 10% CANCEL), operating as a decoupled component for research, simulation, and high-frequency benchmarks.
 - **Multi-Dimensional Surveillance Engine:** Extracts an 8-dimensional behavioral feature vector from live order flow and computes **vector cosine similarity** against manipulative benchmark signatures.
 - **Institutional Web Terminal:** High-density dark-theme trading interface with real-time Level 2 book ladders, order blotters, surveillance consoles, and an interactive college query runner.
 
@@ -122,11 +122,11 @@ Measured on an Intel(R) Core(TM) Ultra 5 125H (18 vCPUs, 16 GB LPDDR5, WSL2 Ubun
 
 | Subsystem | Metric | Measured Value | Notes |
 |---|---|:---:|---|
-| **C++ Matching Engine** | Throughput | **2,728,944 ops/sec** | 100,000 mixed ops (75% LIMIT, 15% IOC, 10% CANCEL), `steady_clock` |
-| **C++ Matching Engine** | Latency (p50) | **200 ns** | Sub-microsecond median match/cancel time |
-| **C++ Matching Engine** | Latency (p90) | **476 ns** | 90th percentile under mixed order flow |
-| **C++ Matching Engine** | Latency (p99) | **1,059 ns** | 99th percentile |
-| **C++ Matching Engine** | Latency (p99.9) | **5.79 µs** | Tail latency under bursts |
+| **C++ Matching Engine** | Throughput | **2,810,985 ops/sec** | 100,000 mixed ops (75% LIMIT, 15% IOC, 10% CANCEL), `steady_clock` |
+| **C++ Matching Engine** | Latency (p50) | **201 ns** | Sub-microsecond median match/cancel time |
+| **C++ Matching Engine** | Latency (p90) | **498 ns** | 90th percentile under mixed order flow |
+| **C++ Matching Engine** | Latency (p99) | **1,110 ns** | 99th percentile |
+| **C++ Matching Engine** | Latency (p99.9) | **7.15 µs** | Tail latency under bursts |
 | **REST API Layer** | Latency (p50) | **7.16 ms** | Includes HTTP framing, Express routing, PGlite lookup |
 | **REST API Layer** | Latency (avg) | **10.44 ms** | End-to-end loopback request response |
 | **Sanitizers** | ASan & UBSan | **0 errors / 0 leaks** | AddressSanitizer and UndefinedBehaviorSanitizer clean |
@@ -243,6 +243,6 @@ This repository fulfills all course requirements for **DBMS Experiential Learnin
 
 ## 10. License & Academic Attribution
 
-Developed by **Prasanna Marihalkar** (`PES1UG24CS684`), Department of Computer Science and Engineering, PES University, Bengaluru.  
+Developed by **Prasanna Marihalkar**, Department of Computer Science and Engineering, PES University, Bengaluru.  
 Course Instructor: **Dr. Nagasundari S**  
 Licensed under the [MIT License](LICENSE).

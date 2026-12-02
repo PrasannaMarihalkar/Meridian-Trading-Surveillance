@@ -322,6 +322,15 @@ jobs:
         run: |
           printf "SNAPSHOT 1\nQUIT\n" | ./engine/meridian_engine
 
+      - name: Build and run C++ benchmark executable
+        run: |
+          g++ -std=c++20 -O3 -Wall -Wextra -pthread \
+            -Iengine/include \
+            engine/src/order_book.cpp \
+            engine/benchmarks/benchmark_engine.cpp \
+            -o bench_ob
+          ./bench_ob
+
       - name: Run C++ IPC bridge integration test against live binary
         run: npx tsx tests/cpp_bridge.test.ts
 
