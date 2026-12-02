@@ -73,7 +73,7 @@ router.get('/engine-offsets', authenticate, requireRole('ADMIN'), async (_req: A
 });
 
 // College Demonstration Queries Runner
-router.get('/college-queries', authenticate, async (req: AuthenticatedRequest, res: Response) => {
+router.get('/college-queries', authenticate, requireRole('ADMIN', 'ANALYST'), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const queryNum = parseInt((req.query.q as string) || '1', 10);
     const db = await getDatabase();

@@ -20,7 +20,7 @@ async function build() {
     bundle: true,
     outfile: path.join(outdir, 'bundle.js'),
     minify: process.env.NODE_ENV === 'production',
-    sourcemap: true,
+    sourcemap: process.env.NODE_ENV !== 'production',
     target: ['es2020'],
     define: {
       'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development')

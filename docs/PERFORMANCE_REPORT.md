@@ -36,22 +36,20 @@ In high-frequency trading and financial systems engineering, benchmark figures m
 
 ## 3. C++ Matching Engine Benchmarks
 
-The benchmark harness generates 100,000 realistic market orders (randomized LIMIT orders crossing spreads, aggressive trades, and order cancellations) and records high-resolution monotonic timestamps (`std::chrono::steady_clock`).
+The benchmark harness (`engine/benchmarks/benchmark_engine.cpp`) executes a 10,000-order warmup followed by 100,000 seeded mixed operations (**75% LIMIT, 15% IOC, 10% CANCEL**) using `std::chrono::steady_clock`.
 
-### 3.1 Throughput & Latency Distribution
+### 3.1 Throughput & Latency Distribution (WSL2 Ubuntu 24.04, GCC 13.3.0 `-O3`)
 
-Two independent repetitions were executed under identical conditions:
-
-| Metric | Run 1 | Run 2 | Mean Result |
-|---|:---:|:---:|:---:|
-| **Workload Size** | 100,000 orders | 100,000 orders | 100,000 orders |
-| **Total Duration** | 26.10 ms | 25.38 ms | **25.74 ms** |
-| **Throughput** | **3,831,944 orders/s** | **3,940,484 orders/s** | **3,886,214 orders/s** |
-| **Latency (p50)** | **153 ns** (0.153 µs) | **152 ns** (0.152 µs) | **152.5 ns** |
-| **Latency (p90)** | **225 ns** (0.225 µs) | **218 ns** (0.218 µs) | **221.5 ns** |
-| **Latency (p99)** | **530 ns** (0.530 µs) | **572 ns** (0.572 µs) | **551.0 ns** |
-| **Latency (p99.9)** | **3.53 µs** | **3.65 µs** | **3.59 µs** |
-| **Peak Latency** | 1.12 ms | 579.8 µs | 851.8 µs |
+| Metric | Measured Result | Notes |
+|---|:---:|---|
+| **Workload Size** | 100,000 ops | 75% LIMIT, 15% IOC, 10% CANCEL (`rng(42)`) |
+| **Total Duration** | **35.57 ms** | Includes per-op `steady_clock` measurement overhead |
+| **Throughput** | **2,810,985 ops/s** | Single-threaded in-memory matching |
+| **Latency (p50)** | **201 ns** (0.201 µs) | Median match/cancel latency |
+| **Latency (p90)** | **498 ns** (0.498 µs) | 90th percentile |
+| **Latency (p99)** | **1,110 ns** (1.110 µs) | 99th percentile |
+| **Latency (p99.9)** | **7.147 µs** | Tail latency |
+| **Max Latency** | 497.991 µs | OS scheduler / reallocation outlier |
 
 ### 3.2 Key Architectural Factors
 1. **Price-Time Priority Data Structures:** Orders at each price tier are maintained in a `std::list<Order>`, enabling $O(1)$ FIFO queue advancement and stable iterator references for $O(1)$ order cancellations via hash map index.
@@ -91,5 +89,5 @@ Execution times for representative demonstration queries against seeded database
 
 ## 6. Critical Performance Takeaways
 
-1. **Benchmark Distinction:** The isolated C++ engine processes orders at ~3.9M orders/second (sub-microsecond latency). In contrast, an end-to-end web order submission via REST involves HTTP framing, JSON parsing, risk validation, and database transactions, resulting in ~7–12 ms latency. This distinction is normal and fundamental to multi-tier enterprise architectures.
+1. **Benchmark Distinction:** The isolated C++ engine processes orders at ~2.81M orders/second (sub-microsecond latency). In contrast, an end-to-end web order submission via REST involves HTTP framing, JSON parsing, risk validation, and database transactions, resulting in ~7–12 ms latency. This distinction is normal and fundamental to multi-tier enterprise architectures.
 2. **Embedded PGlite vs Production Postgres:** Embedded PGlite runs in-process via WebAssembly/Node, providing zero-configuration college demonstrations. For institutional throughput exceeding 100,000 database writes/sec, a partitioned native PostgreSQL cluster with WAL replication is recommended.

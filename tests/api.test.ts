@@ -503,6 +503,36 @@ async function runTests() {
     }
   });
 
+  // Test 16: Regression — GET /api/trades?instrumentId=1 & LIMIT+IOC order
+  await test('Regression: GET /api/trades?instrumentId=1 and LIMIT+timeInForce=IOC', async () => {
+    const tradesRes = await fetch(`${baseUrl}/api/trades?instrumentId=1`, {
+      headers: { 'Authorization': `Bearer ${traderToken}` }
+    });
+    if (tradesRes.status !== 200) {
+      throw new Error(`Expected HTTP 200 on /api/trades?instrumentId=1, got ${tradesRes.status}`);
+    }
+    const iocRes = await fetch(`${baseUrl}/api/orders`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${traderToken}`
+      },
+      body: JSON.stringify({
+        accountId: testAccountId,
+        instrumentId: 1,
+        side: 'BUY',
+        orderType: 'LIMIT',
+        timeInForce: 'IOC',
+        price: 1390.0,
+        quantity: 2,
+        clientOrderId: randomUUID()
+      })
+    });
+    if (iocRes.status !== 201) {
+      throw new Error(`Expected HTTP 201 on LIMIT+IOC order, got ${iocRes.status}`);
+    }
+  });
+
   console.log(`\n================================================================`);
   console.log(`TEST SUMMARY: ${passed} PASSED, ${failed} FAILED`);
   console.log(`================================================================\n`);

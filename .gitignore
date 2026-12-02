@@ -1,6 +1,7 @@
 # Node & Dependencies
 node_modules/
 dist/
+frontend/public/bundle.js.map
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
